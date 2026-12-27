@@ -33,16 +33,16 @@ Always pass absolute paths to agents.
 
 To avoid shared blind spots, each role preferably runs on a different AI model, regardless of which agent is acting as the editorial office in the current session.
 
-| Role | Role instructions | Suggested provider | Suggested model | Suggested options |
+| Role | Role instructions | Suggested driver (`driverKind`) | Suggested model | Suggested options |
 |---|---|---|---|---|
-| Editor (Professor Strix) | `<SKILL_DIR>/agents/editor.md` | `claudeAgent` (Claude) | `claude-opus-5-6` | `effort: high` |
-| Reviewer 1 (Methods) | `<SKILL_DIR>/agents/reviewer-1.md` | `codex_cli_proxy` (OpenAI/GPT) | `gpt-6.3-astra` | `reasoningEffort: high` |
-| Reviewer 2 (Theory & Literature) | `<SKILL_DIR>/agents/reviewer-2.md` | `antigravity` (Google/Gemini) | `gemini-4-neon` | `thought_level: high` |
-| Reviewer 3 (Tie-breaker) | `<SKILL_DIR>/agents/reviewer-3.md` | `cursor` (xAI/Grok) | `grok-4.7` | `reasoning_effort: high` |
+| Editor (Professor Strix) | `<SKILL_DIR>/agents/editor.md` | `claudeAgent` (Anthropic) | `claude-opus-5-6` | `effort: high` |
+| Reviewer 1 (Methods) | `<SKILL_DIR>/agents/reviewer-1.md` | `codex` (OpenAI) | `gpt-6.3-astra` | `reasoningEffort: high` |
+| Reviewer 2 (Theory & Literature) | `<SKILL_DIR>/agents/reviewer-2.md` | `antigravity` (Google) | `gemini-4-neon` | `thought_level: high` |
+| Reviewer 3 (Tie-breaker) | `<SKILL_DIR>/agents/reviewer-3.md` | `cursor` (xAI via Cursor) | `grok-4.7` | `reasoning_effort: high` |
 
 **How to invoke each role:**
-- If your environment supports multi-provider orchestration (such as `orchestrator_capabilities` + `delegate_task`), call `orchestrator_capabilities` once before the first `delegate_task` to verify available providers and models.
-- If a role uses **the same provider and model as the current session** (with no extra options), use your native subagent tool (`Agent`, `invoke_subagent`, `spawn_agent`, etc.). Otherwise, use `delegate_task` (`role: review`, `mode: async`).
+- If your environment supports multi-provider orchestration (such as `orchestrator_capabilities` + `delegate_task`), call `orchestrator_capabilities` once before the first `delegate_task` and automatically select the **enabled** `providerInstanceId` (`canRunChildTask: true`) matching the table's `driverKind` that offers the requested model (e.g., `claudeAgent` or `claude_cli_proxy` for `claudeAgent`; `codex` or `codex_cli_proxy` for `codex`) — never hardcode a disabled instance or switch providers/companies without approval.
+- If a role uses **the same provider and model as the current session** (with no extra options), use your native subagent tool (`Agent`, `invoke_subagent`, `spawn_agent`, etc.). Otherwise, use `delegate_task` (`role: review`, `mode: async`) targeting the enabled `providerInstanceId`, model, and options from the table.
 - **Task title in `delegate_task`:** `"Editor Screening"` / `"Editor Decision"` for the editor, and `"Reviewer N Report"` for reviewers.
 - **Required opening instruction** (for every agent, native or delegated):
   `"Read <SKILL_DIR>/agents/<role>.md and assume that role. Do the work yourself without spawning subagents. Any paths to criteria/ or templates/ mentioned there are relative to <SKILL_DIR>."`
